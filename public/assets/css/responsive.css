@@ -1,0 +1,155 @@
+@media (max-width: 1000px) {
+
+    /* navigation */
+
+    .navbar section:first-child {
+        display: none;
+    }
+
+    .navbar section:nth-child(2) {
+        position: relative;
+        transform: none;
+        left: 0;
+        width: auto;
+    }
+
+
+
+    .nav-user {
+        display: none;
+    }
+
+    /* notifications */
+
+    .nav-notification {
+        position: inherit;
+    }
+
+    .notification-dropdown {
+        width: 100%;
+    }
+
+    /*     home screen */
+    .page-container.row {
+        flex-direction: column;
+    }
+
+    #home-screen section:first-child,
+    #home-screen section:last-child,
+    #home-screen section:nth-child(2) {
+        width: 100% !important;
+    }
+
+    #home-screen .col:nth-child(2) {
+        order: 1;
+    }
+
+    #home-screen .col:nth-child(1) {
+        order: 2;
+    }
+
+    #home-screen .col:nth-child(3) {
+        order: 3;
+    }
+
+    .home-screen-cards {
+        flex-direction: column;
+    }
+
+    .home-screen-cards .card-container {
+        width: 100%;
+        height: 150px;
+
+    }
+
+    .home-screen-cards .card-value {
+        margin: 0;
+    }
+
+    /* customer-page */
+
+    #customer-lists {
+        flex-direction: column;
+        width: 100% !important;
+    }
+
+    #customer-lists .row {
+        width: 100% !important;
+    }
+
+    .industry-image-container {
+        height: auto;
+    }
+
+    .client-description-container {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 0;
+    }
+
+    .client-description-container .col p {
+        margin: 0;
+    }
+
+    #client-screen-company_name {
+        font-size: 24px;
+        position: relative;
+        top: 0;
+        left: 0;
+    }
+    .contact-card {
+        flex-direction: column;
+        gap: 0;
+        align-items: flex-start;
+    }
+
+    /* reports-screen */
+
+    #report-screen-page .row {
+        flex-direction: column;
+    } 
+
+    #report-screen-page .row .col {
+        width: 100% !important;
+    }
+
+    #report-screen-page .row .col:last-child {
+        display: none;
+    }
+
+    /* tables */
+
+    #most-purchased-products,
+    #orders-table-container,
+    .clients-list {
+        width: 100%;
+        overflow-x: scroll;
+        justify-content: flex-start;
+        align-items: flex-start;
+    }
+
+    .most-purchased-table,
+    .fixed-table {
+        width: max-content;
+        justify-content: flex-start;
+    }
+
+    #orders-table {
+        justify-content: flex-start;
+    }
+
+    /* modals */
+
+    .modal-content {
+        width: 96% !important;
+    }
+
+    .product-sku {
+        top: 10px
+    }
+
+
+}
