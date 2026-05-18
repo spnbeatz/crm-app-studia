@@ -59,6 +59,12 @@ class Router
 
         [$controller, $method] = $routes[$url]; // wybiera odpowiednią parę kontrolera i metody z listy
         require_once "./app/Controllers/$controller.php"; // importuje odpowiedni kontroler
+        try {
+            (new $controller)->$method(); // wywołuje metodę kontrolera
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo '500 Internal Server Error: ' . $e->getMessage();
+        }
         (new $controller)->$method(); // wywołuje metodę kontrolera
     }
 }

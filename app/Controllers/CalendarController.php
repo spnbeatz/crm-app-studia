@@ -5,6 +5,11 @@ require_once __DIR__ . '/../Core/Auth.php';
 require_once __DIR__ . '/../Core/Middleware.php';
 require_once __DIR__ . '/../Core/helpers.php';
 require_once __DIR__ . '/../Models/Notification.php';
+require_once __DIR__ . '/../Helpers/view.php';
+require_once __DIR__ . '/../Helpers/request.php';
+require_once __DIR__ . '/../Helpers/visitRequest.php';
+require_once __DIR__ . '/../Services/NotificationService.php';
+require_once __DIR__ . '/../Services/CalendarService.php';
 
 // klasa kontrolera do wyświetlania kalendarza oraz obsługi CRUD
 class CalendarController
@@ -25,7 +30,7 @@ class CalendarController
         // dzisiejsza data
         $today = date('Y-m-d');
         // wizyty dzisiejszego dnia
-        $todayVisits = Calendar::fetchDayVisits($today, $userId) ?: [];
+        $todayVisits = CalendarService::fetchDayVisits($today, $userId) ?: [];
         // podstrona
         $content = __DIR__ . '/../Views/pages/calendar.php';
         // layout
@@ -43,33 +48,15 @@ class CalendarController
     public function create(): void
     {
 
-        // autoryzacja
         Middleware::auth();
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        if (!isPost()) {
             http_response_code(405);
             exit('Method not allowed');
         }
 
-        // przypisanie danych
-        $data = [
-            'client_id' => (int) ($_POST['client_id'] ?? 0),
-            'visit_date' => $_POST['visit_date'] ?? '',
-            'purpose' => $_POST['purpose'] ?? '',
-            'notes' => $_POST['notes'] ?? '',
-            'status' => $_POST['status'] ?? 'planowana',
-        ];
+        CalendarService::createVisit($_POST);
 
-        // próba stworzenia wizyty
-        $success = Calendar::create($data);
-
-        // powiadomienie
-        if ($success) {
-            Notification::create("success", "Pomyślnie utworzono wizytę - {$data['purpose']}");
-        } else {
-            Notification::create("error", "Błąd przy dodawaniu wizyty");
-        }
-        // przekierowanie
         redirect($_SESSION['current_route'] ?? '/calendar');
         exit;
     }
@@ -80,34 +67,15 @@ class CalendarController
     public function update(): void
     {
 
-        // autoryzacja
         Middleware::auth();
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        if (!isPost()) {
             http_response_code(405);
             exit('Method not allowed');
         }
 
-        // pobranie danych wymaganych do aktualizacji wizyty
-        $id = (int) ($_POST['id'] ?? 0);
-        $data = [
-            'client_id' => (int) ($_POST['client_id'] ?? 0),
-            'visit_date' => $_POST['visit_date'] ?? '',
-            'purpose' => $_POST['purpose'] ?? '',
-            'notes' => $_POST['notes'] ?? '',
-            'status' => $_POST['status'] ?? ''
-        ];
-        // przekazanie danych do metody aktualiującej bazę danych z modelu Calendar
-        $success = Calendar::update($id, $data);
+        CalendarService::updateVisit($_POST);
 
-        // stworzenie powiadomienia o sukcesie lub porażce
-        if ($success) {
-            Notification::create("success", "Pomyślnie zaktualizowano wizytę - {$data['purpose']}");
-        } else {
-            Notification::create("error", "Błąd podczas aktualizacji wizyty");
-        }
-
-        // przekierowanie na aktualną stronę
         redirect($_SESSION['current_route'] ?? '/calendar');
         exit;
     }
@@ -120,30 +88,13 @@ class CalendarController
         // autoryzacja użytkownika
         Middleware::auth();
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        if (!isPost()) {
             http_response_code(405);
             exit('Method not allowed');
         }
 
-        // pobranie id wizyty, w celu wskazania która powinna zostać usunięta
-        $id = (int) ($_POST['id'] ?? 0);
-        // jeśli brak wskazanego id - powiadomienie o błędzie oraz przekierowanie na aktualną stronę
-        if (!$id) {
-            Notification::create("error", "Nieprawidłowe ID wizyty");
-            redirect($_SESSION['current_route']);
-            exit;
-        }
+        CalendarService::deleteVisit($_POST['id']);
 
-        // próba usunięcia wizyty
-        $success = Calendar::delete($id);
-
-        // powiadomienie o sukcesie albo porażce
-        if ($success) {
-            Notification::create("success", "Wizyta o numerze id {$id} została usunięta");
-        } else {
-            Notification::create("error", "Nie udało się usunąć wizyty");
-        }
-        // przekierowanie na aktualną stronę
         redirect($_SESSION['current_route']);
         exit;
     }
@@ -163,7 +114,7 @@ class CalendarController
             exit;
         }
 
-        $success = Calendar::updateStatus((int) $data['id'], $data['status']);
+        $success = CalendarService::updateStatus((int) $data['id'], $data['status']);
         echo json_encode(['success' => $success]);
         exit;
     }
@@ -185,7 +136,7 @@ class CalendarController
             exit;
         }
 
-        $visits = Calendar::fetchDayVisits($date, $userId);
+        $visits = CalendarService::fetchDayVisits($date, $userId);
         echo json_encode(['success' => true, 'visits' => $visits ?: []]);
         exit;
     }
@@ -205,7 +156,7 @@ class CalendarController
             exit;
         }
 
-        $visits = Calendar::fetchMonthVisits($dateFrom, $dateTo);
+        $visits = CalendarService::fetchMonthVisits($dateFrom, $dateTo);
         echo json_encode(['success' => true, 'visits' => $visits ?: []]);
         exit;
     }
